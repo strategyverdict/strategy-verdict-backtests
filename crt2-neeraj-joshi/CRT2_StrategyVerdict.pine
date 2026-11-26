@@ -1,0 +1,115 @@
+//@version=6
+// Strategy Verdict — CRT 2.0 (rules as explained in Neeraj Joshi's video), for testing only. Not advice.
+// Run on a 5-minute chart. 1-hour candles are built from the 5m bars.
+// Long (uptrend: 1h close > EMA50 and EMA50 rising): red 1h candle near an earlier swing low -> one of the next 3 hours
+// sweeps its low and closes back inside (without taking its high) -> 5m bullish FVG inside that sweep wick ->
+// limit buy at the FVG, valid 6 hours. Stop = sweep wick low. Target = 2R. Short = mirror.
+strategy("SV · CRT 2.0 test", overlay = true, initial_capital = 1000, default_qty_type = strategy.percent_of_equity,
+     default_qty_value = 10, commission_type = strategy.commission.percent, commission_value = 0.05, slippage = 2)
+
+rr     = input.float(2.0, "Target (R)", minval = 0.5)
+useSup = input.bool(true, "Support / resistance filter")
+
+// ---- build 1h candles ----
+newH = timeframe.change("60")
+var float co = na, var float ch = na, var float cl = na, var float cc = na     // current hour
+var array<float> HO = array.new<float>(), var array<float> HH = array.new<float>()
+var array<float> HL = array.new<float>(), var array<float> HC = array.new<float>()
+var array<float> EM = array.new<float>()
+var float ema = na, var float atr = na
+// FVG seen inside the current hour
+var float fvgBull = na, var float fvgBear = na
+var int barsInHour = 0
+
+// setup state
+var int   side = 0          // reference side waiting for a sweep
+var float RH = na, var float RL = na
+var int   age = 0
+var float px = na, var float stp = na
+var int   armedBars = 0
+var int   armSide = 0
+
+isPivotLow(k) =>
+    // fractal low at completed-hour index k (needs 2 bars each side)
+    n = array.size(HL)
+    k >= 2 and k <= n - 3 and array.get(HL, k) < array.get(HL, k - 1) and array.get(HL, k) < array.get(HL, k - 2) and array.get(HL, k) <= array.get(HL, k + 1) and array.get(HL, k) <= array.get(HL, k + 2)
+isPivotHigh(k) =>
+    n = array.size(HH)
+    k >= 2 and k <= n - 3 and array.get(HH, k) > array.get(HH, k - 1) and array.get(HH, k) > array.get(HH, k - 2) and array.get(HH, k) >= array.get(HH, k + 1) and array.get(HH, k) >= array.get(HH, k + 2)
+nearLevel(i, s) =>
+    ok = false
+    if not na(atr)
+        x = s == 1 ? array.get(HL, i) : array.get(HH, i)
+        for k = math.max(0, i - 120) to i - 5
+            if s == 1 and isPivotLow(k) and math.abs(array.get(HL, k) - x) <= 0.5 * atr
+                ok := true
+            if s == -1 and isPivotHigh(k) and math.abs(array.get(HH, k) - x) <= 0.5 * atr
+                ok := true
+    ok
+
+if newH and not na(co)
+    // close the finished hour
+    array.push(HO, co), array.push(HH, ch), array.push(HL, cl), array.push(HC, cc)
+    prevC = array.size(HC) > 1 ? array.get(HC, array.size(HC) - 2) : cc
+    tr = math.max(ch - cl, math.abs(ch - prevC), math.abs(cl - prevC))
+    atr := na(atr) ? tr : (atr * 13 + tr) / 14
+    ema := na(ema) ? cc : ema + 2.0 / 51.0 * (cc - ema)
+    array.push(EM, ema)
+    i = array.size(HC) - 1
+    // 1) waiting reference -> look for sweep on this finished hour
+    if side != 0
+        age += 1
+        if side == 1
+            if ch > RH
+                side := 0
+            else if cl < RL and cc > RL and cc < RH
+                if not na(fvgBull) and fvgBull <= math.min(co, cc)
+                    px := fvgBull, stp := cl * 0.9999, armSide := 1, armedBars := 0
+                side := 0
+        else
+            if cl < RL
+                side := 0
+            else if ch > RH and cc > RL and cc < RH
+                if not na(fvgBear) and fvgBear >= math.max(co, cc)
+                    px := fvgBear, stp := ch * 1.0001, armSide := -1, armedBars := 0
+                side := 0
+        if age >= 3
+            side := 0
+    // 2) new reference candle
+    if side == 0 and armSide == 0 and strategy.position_size == 0 and i >= 60
+        emaPrev = array.get(EM, i - 3)
+        up = cc > ema and ema > emaPrev
+        dn = cc < ema and ema < emaPrev
+        if up and cc < co and (not useSup or nearLevel(i, 1))
+            side := 1, RH := ch, RL := cl, age := 0
+        else if dn and cc > co and (not useSup or nearLevel(i, -1))
+            side := -1, RH := ch, RL := cl, age := 0
+    co := open, ch := high, cl := low, cc := close
+    fvgBull := na, fvgBear := na, barsInHour := 1
+else
+    co := na(co) ? open : co
+    ch := na(ch) ? high : math.max(ch, high)
+    cl := na(cl) ? low : math.min(cl, low)
+    cc := close
+    barsInHour += 1
+
+// 5m FVGs inside the current hour (need 3 bars of this hour)
+if barsInHour >= 3
+    if low > high[2]
+        fvgBull := low
+    if high < low[2]
+        fvgBear := high
+
+// ---- orders ----
+if armSide != 0 and strategy.position_size == 0
+    armedBars += 1
+    stopTouched = armSide == 1 ? low <= stp : high >= stp
+    if armedBars > 72 or stopTouched
+        strategy.cancel_all()
+        armSide := 0
+    else
+        tgt = px + armSide * rr * math.abs(px - stp)
+        strategy.entry(armSide == 1 ? "L" : "S", armSide == 1 ? strategy.long : strategy.short, limit = px)
+        strategy.exit(armSide == 1 ? "XL" : "XS", armSide == 1 ? "L" : "S", stop = stp, limit = tgt)
+if strategy.position_size != 0
+    armSide := 0

@@ -1,0 +1,117 @@
+//@version=6
+// Strategy Verdict audit — "Gold Value Area Trap" (as taught in youtu.be/zYGUL82NsS4). Research only, not advice.
+// 5m XAUUSD. Value area (70%, 24 rows) of tick volume from the trading-day open (18:00 New York) to 16:00 India (10:30 UTC).
+// After 10:30 UTC: 5m close back below VAH (from above) = SELL, back above VAL (from below) = BUY. Entry next bar open.
+// Stop = tip of the move + $1, clamped $5..$10. Target = RR x stop. Max 2 trades/day, stop after a target.
+// Flat at the end of the trading day (16:55 New York). Cost: $0.30 per round trip per ounce.
+strategy("SV · Gold VA Trap (audit)", overlay = true, initial_capital = 10000, default_qty_type = strategy.fixed,
+     default_qty_value = 1, commission_type = strategy.commission.cash_per_contract, commission_value = 0.15,
+     slippage = 0, pyramiding = 0, process_orders_on_close = false, max_bars_back = 400)
+
+rr     = input.float(1.5, "Target (R multiple)")
+vaPct  = input.float(70, "Value area %")
+nRows  = input.int(24, "Rows")
+minStp = input.float(5, "Min stop $")
+maxStp = input.float(10, "Max stop $")
+
+// --- trading day (18:00 NY open) and the 16:00 IST cut (10:30 UTC)
+newDay   = ta.change(time("1D", "1800-1700", "America/New_York")) != 0
+utcH     = hour(time, "UTC")
+utcM     = minute(time, "UTC")
+cutBar   = utcH == 10 and utcM == 25                // the 5m bar that closes at 10:30 UTC
+afterCut = (utcH > 10 or (utcH == 10 and utcM >= 30))
+nyH      = hour(time, "America/New_York")
+nyM      = minute(time, "America/New_York")
+dayEnd   = nyH == 16 and nyM == 55
+
+// --- collect the profile window bar by bar (5m bars, volume spread over the bar range)
+var array<float> hs = array.new<float>()
+var array<float> ls = array.new<float>()
+var array<float> vs = array.new<float>()
+var float vah = na
+var float val = na
+var bool  active = false
+var int   tradesToday = 0
+var bool  doneToday = false
+
+if newDay
+    array.clear(hs), array.clear(ls), array.clear(vs)
+    vah := na, val := na, active := false, tradesToday := 0, doneToday := false
+if not active                                       // whole trading day until the 10:30 UTC cut (incl. 22:00-24:00 UTC)
+    array.push(hs, high), array.push(ls, low), array.push(vs, volume)
+
+if cutBar and array.size(hs) > 60
+    lo = array.min(ls)
+    hi = array.max(hs)
+    if hi > lo
+        step = (hi - lo) / nRows
+        rows = array.new<float>(nRows, 0.0)
+        for i = 0 to array.size(hs) - 1
+            h = array.get(hs, i)
+            l = array.get(ls, i)
+            v = array.get(vs, i)
+            for k = 0 to nRows - 1
+                r0 = lo + k * step
+                r1 = r0 + step
+                ov = math.min(h, r1) - math.max(l, r0)
+                if h > l and ov > 0
+                    array.set(rows, k, array.get(rows, k) + v * ov / (h - l))
+                else if h == l and l >= r0 and l <= r1
+                    array.set(rows, k, array.get(rows, k) + v)
+        poc = array.indexof(rows, array.max(rows))
+        up = poc
+        dn = poc
+        tot = array.get(rows, poc)
+        need = array.sum(rows) * vaPct / 100
+        while tot < need and (up < nRows - 1 or dn > 0)
+            va = up < nRows - 1 ? array.get(rows, up + 1) : -1.0
+            vb = dn > 0 ? array.get(rows, dn - 1) : -1.0
+            if va >= vb
+                up += 1
+                tot += va
+            else
+                dn -= 1
+                tot += vb
+        vah := lo + (up + 1) * step
+        val := lo + dn * step
+        active := true
+
+plot(active ? vah : na, "VAH", color.red, 2, plot.style_linebr)
+plot(active ? val : na, "VAL", color.green, 2, plot.style_linebr)
+
+// --- tip of the excursion outside the level
+var float tipHi = na
+var float tipLo = na
+if active and close[1] <= vah
+    tipHi := na
+if active and close > vah
+    tipHi := na(tipHi) ? high : math.max(tipHi, high)
+if active and close[1] >= val
+    tipLo := na
+if active and close < val
+    tipLo := na(tipLo) ? low : math.min(tipLo, low)
+
+sellSig = active and not cutBar and not doneToday and tradesToday < 2 and strategy.position_size == 0 and close[1] > vah and close <= vah
+buySig  = active and not cutBar and not doneToday and tradesToday < 2 and strategy.position_size == 0 and close[1] < val and close >= val
+
+var float stp = na
+var float tgt = na
+if sellSig
+    tip  = math.max(nz(tipHi, high), high)
+    dist = math.max(minStp, math.min(maxStp, tip - close + 1))
+    strategy.entry("S", strategy.short)
+    strategy.exit("Sx", "S", stop = close + dist, limit = close - dist * rr)
+    tradesToday += 1
+if buySig
+    tip  = math.min(nz(tipLo, low), low)
+    dist = math.max(minStp, math.min(maxStp, close - tip + 1))
+    strategy.entry("B", strategy.long)
+    strategy.exit("Bx", "B", stop = close - dist, limit = close + dist * rr)
+    tradesToday += 1
+
+// a target ends the day
+if strategy.closedtrades > 0 and strategy.closedtrades.exit_bar_index(strategy.closedtrades - 1) == bar_index and strategy.closedtrades.profit(strategy.closedtrades - 1) > 0
+    doneToday := true
+
+if dayEnd and strategy.position_size != 0
+    strategy.close_all(comment = "day end")

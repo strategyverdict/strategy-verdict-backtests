@@ -1,0 +1,14 @@
+# price data and outputs stay local
+data/
+duka_m1/
+*.parquet
+*.npy
+*.pkl
+*.csv
+__pycache__/
+*.pyc
+# never commit secrets
+*.env
+keys*/
+*token*
+*.key

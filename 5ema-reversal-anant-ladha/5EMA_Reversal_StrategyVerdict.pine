@@ -1,0 +1,67 @@
+//@version=6
+// Strategy Verdict — 5 EMA Reversal (rules as explained in Anant Ladha's video), for testing only. Not advice.
+// Trigger: whole candle away from EMA 5 (newer candle replaces it while it is also away).
+// Long: trigger below EMA 5, entry on break of trigger high, stop = trigger low.  Short: mirror.
+// Exit: candle closes beyond EMA 20 (default) or fixed 1:4 target (input).
+strategy("SV · 5 EMA Reversal test", overlay = true, initial_capital = 1000, default_qty_type = strategy.percent_of_equity,
+     default_qty_value = 10, commission_type = strategy.commission.percent, commission_value = 0.05, slippage = 2,
+     process_orders_on_close = false, calc_on_every_tick = false)
+
+exitMode = input.string("EMA 20 close", "Exit", options = ["EMA 20 close", "Fixed 1:4 target"])
+rr       = input.float(4.0, "Target (R)", minval = 0.5)
+
+e5  = ta.ema(close, 5)
+e20 = ta.ema(close, 20)
+plot(e5,  "EMA 5",  color.yellow, 2)
+plot(e20, "EMA 20", color.blue,   2)
+
+var float lt = na, var float ls = na   // long trigger high / low
+var float st = na, var float ss = na   // short trigger low / high
+
+// freeze the stop of the trigger that was actually traded (before this bar can set a new trigger)
+var float posStop = na
+if strategy.position_size > 0 and strategy.position_size[1] <= 0
+    posStop := ls
+if strategy.position_size < 0 and strategy.position_size[1] >= 0
+    posStop := ss
+
+flat = strategy.position_size == 0
+if high < e5
+    lt := high
+    ls := low
+if low > e5
+    st := low
+    ss := high
+
+// a trigger is used once: clear it when the break happens or when price touches EMA 5 again
+// stop (and target) are attached with the entry, so they also work on the entry candle itself
+if flat and not na(lt)
+    strategy.entry("L", strategy.long, stop = lt)
+    strategy.exit("XL", "L", stop = ls, limit = exitMode == "Fixed 1:4 target" ? lt + rr * (lt - ls) : na)
+if flat and not na(st)
+    strategy.entry("S", strategy.short, stop = st)
+    strategy.exit("XS", "S", stop = ss, limit = exitMode == "Fixed 1:4 target" ? st - rr * (ss - st) : na)
+if not (high < e5) and not na(lt) and high > lt
+    lt := na
+if not (low > e5) and not na(st) and low < st
+    st := na
+
+if strategy.position_size > 0
+    ep = strategy.opentrades.entry_price(0)
+    if exitMode == "Fixed 1:4 target"
+        strategy.exit("XL", "L", stop = posStop, limit = ep + rr * (ep - posStop))
+    else
+        strategy.exit("XL", "L", stop = posStop)
+        if close < e20
+            strategy.close("L", comment = "EMA20")
+if strategy.position_size < 0
+    ep = strategy.opentrades.entry_price(0)
+    if exitMode == "Fixed 1:4 target"
+        strategy.exit("XS", "S", stop = posStop, limit = ep - rr * (posStop - ep))
+    else
+        strategy.exit("XS", "S", stop = posStop)
+        if close > e20
+            strategy.close("S", comment = "EMA20")
+
+plotshape(high < e5, "Long trigger",  shape.circle, location.belowbar, color.new(color.lime, 30), size = size.tiny)
+plotshape(low > e5,  "Short trigger", shape.circle, location.abovebar, color.new(color.red, 30),  size = size.tiny)
