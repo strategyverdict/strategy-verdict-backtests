@@ -1,0 +1,118 @@
+//@version=5
+// IFVG + CISD - rules from the Neeraj Joshi & Team FVG video, written so you can check the backtest yourself.
+// Use on BTC 15m. Open "Strategy Tester" to see trades, win rate and profit factor.
+// This is a BACKTEST script (strategy tester), not a live bot.
+strategy("IFVG + CISD (video rules) backtest", overlay = true, initial_capital = 6000,
+     default_qty_type = strategy.percent_of_equity, default_qty_value = 10,
+     commission_type = strategy.commission.percent, commission_value = 0.0,
+     pyramiding = 0, calc_on_every_tick = false, process_orders_on_close = false)
+
+disp    = input.float(1.5, "Middle candle body >= x * avg body (20)")
+invWin  = input.int(20, "FVG must be inverted within (bars)")
+cisdWin = input.int(10, "CISD confirmation within (bars after inversion)")
+retest  = input.int(7, "Retest of IFVG within (bars after CISD)")
+rr      = input.float(2.0, "Target (R)")
+maxHold = input.int(96, "Max hold (bars)")
+showZ   = input.bool(true, "Draw IFVG / CISD")
+
+body    = math.abs(close - open)
+avgBody = ta.sma(body, 20)
+atr     = ta.atr(14)
+
+// ---- state for one setup at a time (both directions) ----
+var int   st      = 0      // 0 idle, 1 FVG waiting inversion, 2 waiting CISD, 3 order armed
+var int   dir     = 0      // trade direction after inversion: 1 buy, -1 sell
+var float zLo     = na
+var float zHi     = na
+var int   fBar    = na     // bar of FVG 3rd candle
+var int   iBar    = na     // inversion bar
+var int   cBar    = na     // CISD bar
+var float cisdLvl = na
+var float ent     = na
+var float stp     = na
+var float tgt     = na
+var int   fillBar = na
+
+flat = strategy.position_size == 0
+
+// detect FVG on this bar (3rd candle = current bar, middle = [1])
+bearFVG = high < low[2] and close[1] < open[1] and body[1] >= disp * avgBody[2]
+bullFVG = low > high[2] and close[1] > open[1] and body[1] >= disp * avgBody[2]
+
+if st == 0 and flat
+    if bearFVG
+        st := 1
+        dir := 1
+        zLo := high
+        zHi := low[2]
+        fBar := bar_index
+    else if bullFVG
+        st := 1
+        dir := -1
+        zLo := high[2]
+        zHi := low
+        fBar := bar_index
+
+else if st == 1
+    if bar_index - fBar > invWin
+        st := 0
+    else if (dir == 1 and close > zHi) or (dir == -1 and close < zLo)
+        iBar := bar_index
+        // CISD level: open of the first candle of the latest opposite-colour run before this bar
+        int k = 1
+        int lim = bar_index - (fBar - 22)
+        while k < lim and not (dir == 1 ? close[k] < open[k] : close[k] > open[k])
+            k += 1
+        if k < lim
+            while k + 1 < lim and (dir == 1 ? close[k + 1] < open[k + 1] : close[k + 1] > open[k + 1])
+                k += 1
+            cisdLvl := open[k]
+            st := 2
+        else
+            st := 0
+
+if st == 2
+    if bar_index - iBar > cisdWin
+        st := 0
+    else if (dir == 1 and close > cisdLvl) or (dir == -1 and close < cisdLvl)
+        cBar := bar_index
+        // swing from the FVG's first candle to the CISD bar
+        float sw = dir == 1 ? low : high
+        for j = 0 to bar_index - (fBar - 2)
+            sw := dir == 1 ? math.min(sw, low[j]) : math.max(sw, high[j])
+        ent := dir == 1 ? zHi : zLo
+        stp := dir == 1 ? sw - 0.1 * atr : sw + 0.1 * atr
+        risk = (ent - stp) * dir
+        if risk > 0
+            tgt := ent + dir * rr * risk
+            st := 3
+            if dir == 1
+                strategy.entry("L", strategy.long, limit = ent)
+                strategy.exit("Lx", "L", stop = stp, limit = tgt)
+            else
+                strategy.entry("S", strategy.short, limit = ent)
+                strategy.exit("Sx", "S", stop = stp, limit = tgt)
+        else
+            st := 0
+
+else if st == 3 and flat and bar_index > cBar
+    // order not filled yet: cancel on timeout or if target was reached without a tap
+    ranAway = dir == 1 ? (high >= tgt and low > ent) : (low <= tgt and high < ent)
+    if bar_index - cBar >= retest or ranAway
+        strategy.cancel("L")
+        strategy.cancel("S")
+        st := 0
+
+// when a position is open: track hold time; reset state once flat again
+if not flat and na(fillBar)
+    fillBar := bar_index
+if not flat and bar_index - fillBar >= maxHold
+    strategy.close_all(comment = "time")
+if flat and not na(fillBar)
+    fillBar := na
+    st := 0
+
+// drawing
+if showZ and st == 3 and bar_index == cBar
+    box.new(fBar - 2, zHi, bar_index + retest, zLo, bgcolor = color.new(color.orange, 80), border_color = color.orange)
+    line.new(iBar - 3, cisdLvl, bar_index, cisdLvl, color = color.purple, width = 2)

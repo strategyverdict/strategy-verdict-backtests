@@ -1,0 +1,61 @@
+//@version=5
+// STRATEGY VERDICT TEST — Neeraj Joshi "20 Candle Strategy" (YouTube sUcvpDSsQz0, 21 Oct 2026)
+// Rules from his video: 4h BTC. 20-candle high/low breakout (close beyond), EMA 200 trend filter (above = longs only,
+// below = shorts only), enter at the NEXT candle's open, stop 2.5 x ATR(14), trailing stop 3 x ATR from the best price.
+// Test on BINANCE:BTCUSDT.P 4h. Commission 0.06%/side = Binance taker 0.05% + 0.01% slippage. Funding is NOT modelled here.
+strategy("Neeraj 20 Candle TEST (Strategy Verdict)", overlay=true, initial_capital=10000, currency=currency.USD,
+     commission_type=strategy.commission.percent, commission_value=0.06, pyramiding=0,
+     margin_long=1, margin_short=1, process_orders_on_close=false, calc_on_every_tick=false)
+
+donLen  = input.int(20, "Breakout candles")
+emaLen  = input.int(200, "EMA length")
+atrLen  = input.int(14, "ATR length")
+slMult  = input.float(2.5, "Initial stop x ATR", step=0.5)
+trMult  = input.float(3.0, "Trailing stop x ATR", step=0.5)
+riskPct = input.float(3.0, "Risk per trade %", step=0.5)
+startT  = input.time(timestamp("2020-01-01T00:00:00"), "Start date")
+
+hi20 = ta.highest(high, donLen)[1]
+lo20 = ta.lowest(low, donLen)[1]
+ema  = ta.ema(close, emaLen)
+atr  = ta.atr(atrLen)
+
+inWindow  = time >= startT
+longSig   = inWindow and close > hi20 and close > ema
+shortSig  = inWindow and close < lo20 and close < ema
+
+var float stopLvl  = na
+var float bestPx   = na
+var float sigAtr   = na
+
+flat = strategy.position_size == 0
+if flat and longSig
+    sigAtr := atr
+    strategy.entry("L", strategy.long, qty=strategy.equity * riskPct / 100 / (slMult * atr))
+    strategy.exit("L-x", "L", stop=close - slMult * atr)     // protects the entry candle itself
+else if flat and shortSig
+    sigAtr := atr
+    strategy.entry("S", strategy.short, qty=strategy.equity * riskPct / 100 / (slMult * atr))
+    strategy.exit("S-x", "S", stop=close + slMult * atr)
+
+// first bar in a position: set the initial stop from the actual fill price
+if strategy.position_size != 0 and strategy.position_size[1] == 0
+    stopLvl := strategy.position_size > 0 ? strategy.position_avg_price - slMult * sigAtr : strategy.position_avg_price + slMult * sigAtr
+    bestPx  := strategy.position_avg_price
+
+if strategy.position_size > 0
+    bestPx  := math.max(bestPx, high)
+    stopLvl := math.max(stopLvl, bestPx - trMult * atr)
+    strategy.exit("L-x", "L", stop=stopLvl)
+else if strategy.position_size < 0
+    bestPx  := math.min(bestPx, low)
+    stopLvl := math.min(stopLvl, bestPx + trMult * atr)
+    strategy.exit("S-x", "S", stop=stopLvl)
+else
+    stopLvl := na
+    bestPx  := na
+
+plot(ema, "EMA 200", color=color.new(color.blue, 0), linewidth=2)
+plot(hi20, "20-candle high", color=color.new(color.green, 40), style=plot.style_stepline)
+plot(lo20, "20-candle low", color=color.new(color.red, 40), style=plot.style_stepline)
+plot(stopLvl, "Stop / trail", color=color.orange, style=plot.style_linebr, linewidth=2)

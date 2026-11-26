@@ -1,0 +1,55 @@
+//@version=5
+// TEST PINE CODE - Stock Burner (Dinesh Kirola) 9-20 EMA setup, rules from his own video
+// YouTube "Best Trading Strategy for Beginners: 9-20 Trading Strategy Revealed" (6 Oct 2024)
+// 1) Range  2) Breakout + 9/20 EMA in breakout direction  3) Entry candle touches 9 EMA and closes beyond both EMAs
+// SL = entry candle low/high, Target = 1:3. Use on 5 minute chart (his timeframe). By Strategy Verdict.
+strategy("Stock Burner 9-20 EMA test (Strategy Verdict)", overlay=true, initial_capital=100000, default_qty_type=strategy.fixed, default_qty_value=1, commission_type=strategy.commission.percent, commission_value=0.0, process_orders_on_close=true)
+
+fastLen   = input.int(9, "Fast EMA")
+slowLen   = input.int(20, "Slow EMA")
+rangeLen  = input.int(12, "Range length (bars)")
+rangeMult = input.float(2.5, "Max range width (x ATR)")
+validBars = input.int(12, "Bars after breakout to find entry")
+rr        = input.float(3.0, "Target R:R")
+useSess   = input.bool(true, "Only NSE session 09:15-15:15 (IST)")
+sess      = input.session("0915-1515", "Session")
+
+e9  = ta.ema(close, fastLen)
+e20 = ta.ema(close, slowLen)
+atr = ta.atr(14)
+
+rHigh = ta.highest(high, rangeLen)[1]
+rLow  = ta.lowest(low, rangeLen)[1]
+isRange = (rHigh - rLow) <= rangeMult * atr[1]
+
+var int upBar = na
+var int dnBar = na
+if isRange and close > rHigh
+    upBar := bar_index
+if isRange and close < rLow
+    dnBar := bar_index
+
+inSess = not useSess or not na(time(timeframe.period, sess, "Asia/Kolkata"))
+upOK = not na(upBar) and bar_index - upBar <= validBars
+dnOK = not na(dnBar) and bar_index - dnBar <= validBars
+
+longSig  = inSess and upOK and e9 > e20 and low <= e9 and close > math.max(e9, e20) and close > open
+shortSig = inSess and dnOK and e9 < e20 and high >= e9 and close < math.min(e9, e20) and close < open
+
+if strategy.position_size == 0 and longSig
+    sl = low
+    strategy.entry("L", strategy.long)
+    strategy.exit("Lx", "L", stop=sl, limit=close + rr * (close - sl))
+if strategy.position_size == 0 and shortSig
+    sl = high
+    strategy.entry("S", strategy.short)
+    strategy.exit("Sx", "S", stop=sl, limit=close - rr * (sl - close))
+
+// intraday: square off at session end
+if useSess and not inSess and strategy.position_size != 0
+    strategy.close_all("EOD")
+
+plot(e9, "EMA 9", color=color.blue)
+plot(e20, "EMA 20", color=color.orange)
+plotshape(longSig, style=shape.triangleup, location=location.belowbar, color=color.green, size=size.tiny)
+plotshape(shortSig, style=shape.triangledown, location=location.abovebar, color=color.red, size=size.tiny)

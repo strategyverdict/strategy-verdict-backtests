@@ -34,6 +34,12 @@ anyone can re-run them and check the verdict.
 | `crt2-neeraj-joshi` | CRT 2.0 (candle range theory) | [watch](https://youtu.be/91iM_c6oOGs) | FAIL |
 | `gold-value-area-trap-booming-bulls` | Gold value-area "trap" strategy | [watch](https://youtu.be/m1v-x_xuNCw) | FAIL |
 | `5ema-reversal-anant-ladha` | 5 EMA reversal | [watch](https://youtu.be/NCL-KcclMwE) | FAIL |
+| `smc-fvg-neeraj-joshi` | SMC: 4h BOS/CHoCH + 1h FVG entry | [watch](https://youtu.be/ldZQiIAoAcQ) | FAIL |
+| `20-candle-swing-neeraj-joshi` | "20 Candle" breakout swing, EMA 200 + ATR trail (BTC 4h) | [watch](https://youtu.be/TOG7toBJUWs) | see video |
+| `simplest-range-swing-anant-ladha` | "Simplest Trading Strategy": range + swing reversal | [watch](https://youtu.be/2liMPxLtLbc) | FAIL |
+| `9-20-ema-stock-burner` | 9-20 EMA intraday (NIFTY / BANKNIFTY) | [watch](https://youtu.be/HUwmPqyBRys) | see video |
+| `2-candle-scalping-neeraj-joshi` | 2-candle breakout scalping (BTC 15m) | [watch](https://youtu.be/7HKk8L3YB_M) | FAIL |
+| `ifvg-cisd-neeraj-joshi` | IFVG + CISD (BTC 15m) | [watch](https://youtu.be/h_P38LIauhg) | FAIL ("DEAD") |
 | `supply-demand-50-trade-with-pat` | "$50 every morning" supply and demand | no video yet | see `RULES.md` |
 | `gold-morning-star-zerotrade` | Gold morning-star pattern in a trend | no video yet | see `RULES.md` |
 

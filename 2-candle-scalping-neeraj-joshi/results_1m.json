@@ -1,0 +1,379 @@
+{
+ "bigmove=on entry=close": {
+  "all": {
+   "n": 14053,
+   "win_pct": 33.4,
+   "avgR": 0.002,
+   "avgRnet": -0.676,
+   "totRnet": -9503.2,
+   "med_risk_pct": 0.279
+  },
+  "sel": {
+   "n": 8258,
+   "win_pct": 33.6,
+   "avgR": 0.009,
+   "avgRnet": -0.614,
+   "totRnet": -5072.8,
+   "med_risk_pct": 0.315
+  },
+  "hold": {
+   "n": 5795,
+   "win_pct": 33.1,
+   "avgR": -0.008,
+   "avgRnet": -0.765,
+   "totRnet": -4430.4,
+   "med_risk_pct": 0.24
+  },
+  "sep2026": {
+   "n": 24,
+   "win_pct": 37.5,
+   "avgR": 0.125,
+   "avgRnet": -0.448,
+   "totRnet": -10.7,
+   "med_risk_pct": 0.26
+  },
+  "both_1m": 8,
+  "years": {
+   "2020": {
+    "n": 2113,
+    "win_pct": 33.4,
+    "avgR": 0.002,
+    "avgRnet": -0.567,
+    "totRnet": -1199.1,
+    "med_risk_pct": 0.312
+   },
+   "2021": {
+    "n": 2133,
+    "win_pct": 34.0,
+    "avgR": 0.021,
+    "avgRnet": -0.322,
+    "totRnet": -685.8,
+    "med_risk_pct": 0.488
+   },
+   "2022": {
+    "n": 1855,
+    "win_pct": 33.2,
+    "avgR": -0.004,
+    "avgRnet": -0.603,
+    "totRnet": -1118.9,
+    "med_risk_pct": 0.309
+   },
+   "2023": {
+    "n": 2157,
+    "win_pct": 33.8,
+    "avgR": 0.014,
+    "avgRnet": -0.959,
+    "totRnet": -2069.0,
+    "med_risk_pct": 0.191
+   },
+   "2024": {
+    "n": 2184,
+    "win_pct": 34.2,
+    "avgR": 0.027,
+    "avgRnet": -0.63,
+    "totRnet": -1376.9,
+    "med_risk_pct": 0.267
+   },
+   "2025": {
+    "n": 2119,
+    "win_pct": 32.1,
+    "avgR": -0.037,
+    "avgRnet": -0.845,
+    "totRnet": -1789.6,
+    "med_risk_pct": 0.226
+   },
+   "2026": {
+    "n": 1492,
+    "win_pct": 32.8,
+    "avgR": -0.017,
+    "avgRnet": -0.847,
+    "totRnet": -1263.8,
+    "med_risk_pct": 0.224
+   }
+  },
+  "random": {
+   "median": -0.006791800444554211,
+   "p95": 0.008862449921087775,
+   "real": 0.0020636163096847647
+  }
+ },
+ "bigmove=on entry=open": {
+  "all": {
+   "n": 14049,
+   "win_pct": 33.4,
+   "avgR": 0.001,
+   "avgRnet": -0.677,
+   "totRnet": -9509.6,
+   "med_risk_pct": 0.279
+  },
+  "sel": {
+   "n": 8254,
+   "win_pct": 33.6,
+   "avgR": 0.008,
+   "avgRnet": -0.615,
+   "totRnet": -5079.6,
+   "med_risk_pct": 0.315
+  },
+  "hold": {
+   "n": 5795,
+   "win_pct": 33.1,
+   "avgR": -0.008,
+   "avgRnet": -0.764,
+   "totRnet": -4430.0,
+   "med_risk_pct": 0.24
+  },
+  "sep2026": {
+   "n": 24,
+   "win_pct": 37.5,
+   "avgR": 0.125,
+   "avgRnet": -0.448,
+   "totRnet": -10.8,
+   "med_risk_pct": 0.26
+  },
+  "both_1m": 8,
+  "years": {
+   "2020": {
+    "n": 2108,
+    "win_pct": 33.3,
+    "avgR": -0.001,
+    "avgRnet": -0.57,
+    "totRnet": -1200.7,
+    "med_risk_pct": 0.312
+   },
+   "2021": {
+    "n": 2133,
+    "win_pct": 34.0,
+    "avgR": 0.021,
+    "avgRnet": -0.322,
+    "totRnet": -685.8,
+    "med_risk_pct": 0.488
+   },
+   "2022": {
+    "n": 1855,
+    "win_pct": 33.2,
+    "avgR": -0.005,
+    "avgRnet": -0.605,
+    "totRnet": -1122.2,
+    "med_risk_pct": 0.309
+   },
+   "2023": {
+    "n": 2158,
+    "win_pct": 33.8,
+    "avgR": 0.013,
+    "avgRnet": -0.96,
+    "totRnet": -2070.9,
+    "med_risk_pct": 0.191
+   },
+   "2024": {
+    "n": 2184,
+    "win_pct": 34.2,
+    "avgR": 0.027,
+    "avgRnet": -0.63,
+    "totRnet": -1376.7,
+    "med_risk_pct": 0.267
+   },
+   "2025": {
+    "n": 2119,
+    "win_pct": 32.1,
+    "avgR": -0.037,
+    "avgRnet": -0.845,
+    "totRnet": -1789.6,
+    "med_risk_pct": 0.226
+   },
+   "2026": {
+    "n": 1492,
+    "win_pct": 32.8,
+    "avgR": -0.017,
+    "avgRnet": -0.847,
+    "totRnet": -1263.7,
+    "med_risk_pct": 0.224
+   }
+  }
+ },
+ "bigmove=off entry=close": {
+  "all": {
+   "n": 15773,
+   "win_pct": 33.8,
+   "avgR": 0.013,
+   "avgRnet": -0.623,
+   "totRnet": -9830.4,
+   "med_risk_pct": 0.3
+  },
+  "sel": {
+   "n": 9132,
+   "win_pct": 33.8,
+   "avgR": 0.013,
+   "avgRnet": -0.568,
+   "totRnet": -5191.5,
+   "med_risk_pct": 0.335
+  },
+  "hold": {
+   "n": 6641,
+   "win_pct": 33.8,
+   "avgR": 0.014,
+   "avgRnet": -0.699,
+   "totRnet": -4638.9,
+   "med_risk_pct": 0.257
+  },
+  "sep2026": {
+   "n": 28,
+   "win_pct": 35.7,
+   "avgR": 0.071,
+   "avgRnet": -0.477,
+   "totRnet": -13.4,
+   "med_risk_pct": 0.26
+  },
+  "both_1m": 11,
+  "years": {
+   "2020": {
+    "n": 2367,
+    "win_pct": 33.3,
+    "avgR": 0.0,
+    "avgRnet": -0.544,
+    "totRnet": -1287.3,
+    "med_risk_pct": 0.328
+   },
+   "2021": {
+    "n": 2389,
+    "win_pct": 34.4,
+    "avgR": 0.031,
+    "avgRnet": -0.306,
+    "totRnet": -730.1,
+    "med_risk_pct": 0.509
+   },
+   "2022": {
+    "n": 2046,
+    "win_pct": 32.6,
+    "avgR": -0.023,
+    "avgRnet": -0.581,
+    "totRnet": -1188.9,
+    "med_risk_pct": 0.333
+   },
+   "2023": {
+    "n": 2330,
+    "win_pct": 34.6,
+    "avgR": 0.039,
+    "avgRnet": -0.852,
+    "totRnet": -1985.3,
+    "med_risk_pct": 0.209
+   },
+   "2024": {
+    "n": 2475,
+    "win_pct": 34.5,
+    "avgR": 0.034,
+    "avgRnet": -0.589,
+    "totRnet": -1457.2,
+    "med_risk_pct": 0.286
+   },
+   "2025": {
+    "n": 2415,
+    "win_pct": 33.6,
+    "avgR": 0.007,
+    "avgRnet": -0.747,
+    "totRnet": -1803.4,
+    "med_risk_pct": 0.24
+   },
+   "2026": {
+    "n": 1751,
+    "win_pct": 33.1,
+    "avgR": -0.006,
+    "avgRnet": -0.787,
+    "totRnet": -1378.2,
+    "med_risk_pct": 0.241
+   }
+  }
+ },
+ "bigmove=off entry=open": {
+  "all": {
+   "n": 15771,
+   "win_pct": 33.8,
+   "avgR": 0.013,
+   "avgRnet": -0.623,
+   "totRnet": -9831.6,
+   "med_risk_pct": 0.3
+  },
+  "sel": {
+   "n": 9130,
+   "win_pct": 33.7,
+   "avgR": 0.012,
+   "avgRnet": -0.569,
+   "totRnet": -5193.2,
+   "med_risk_pct": 0.335
+  },
+  "hold": {
+   "n": 6641,
+   "win_pct": 33.8,
+   "avgR": 0.014,
+   "avgRnet": -0.698,
+   "totRnet": -4638.4,
+   "med_risk_pct": 0.257
+  },
+  "sep2026": {
+   "n": 28,
+   "win_pct": 35.7,
+   "avgR": 0.071,
+   "avgRnet": -0.477,
+   "totRnet": -13.4,
+   "med_risk_pct": 0.26
+  },
+  "both_1m": 11,
+  "years": {
+   "2020": {
+    "n": 2362,
+    "win_pct": 33.3,
+    "avgR": -0.002,
+    "avgRnet": -0.544,
+    "totRnet": -1284.1,
+    "med_risk_pct": 0.329
+   },
+   "2021": {
+    "n": 2391,
+    "win_pct": 34.3,
+    "avgR": 0.03,
+    "avgRnet": -0.306,
+    "totRnet": -732.4,
+    "med_risk_pct": 0.511
+   },
+   "2022": {
+    "n": 2046,
+    "win_pct": 32.6,
+    "avgR": -0.023,
+    "avgRnet": -0.581,
+    "totRnet": -1189.1,
+    "med_risk_pct": 0.333
+   },
+   "2023": {
+    "n": 2331,
+    "win_pct": 34.6,
+    "avgR": 0.039,
+    "avgRnet": -0.853,
+    "totRnet": -1987.6,
+    "med_risk_pct": 0.209
+   },
+   "2024": {
+    "n": 2475,
+    "win_pct": 34.5,
+    "avgR": 0.034,
+    "avgRnet": -0.589,
+    "totRnet": -1456.9,
+    "med_risk_pct": 0.286
+   },
+   "2025": {
+    "n": 2415,
+    "win_pct": 33.6,
+    "avgR": 0.007,
+    "avgRnet": -0.747,
+    "totRnet": -1803.4,
+    "med_risk_pct": 0.24
+   },
+   "2026": {
+    "n": 1751,
+    "win_pct": 33.1,
+    "avgR": -0.006,
+    "avgRnet": -0.787,
+    "totRnet": -1378.1,
+    "med_risk_pct": 0.241
+   }
+  }
+ }
+}

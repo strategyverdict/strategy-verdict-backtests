@@ -1,0 +1,80 @@
+//@version=5
+// TEST PINE CODE - Neeraj Joshi "Simple Scalping Trading Strategy: 4 Trades in a Day" (YouTube, 27 Sep 2026)
+// Rules from his video: LONG = green candle then red candle, red OPEN = green CLOSE; buy when a candle CLOSES above that level
+// within 2-3 candles. SHORT = mirror (red then green, break below). Trade 8 AM - 12 AM India time. Skip after a big move.
+// SL = beyond the breakout candle, Target 1:2, one trade at a time. Use: BTCUSD 15 minute. By Strategy Verdict.
+strategy("Neeraj Joshi 2-Candle Scalping test (Strategy Verdict)", overlay=true, initial_capital=100000,
+     default_qty_type=strategy.percent_of_equity, default_qty_value=10, commission_type=strategy.commission.percent,
+     commission_value=0.07, process_orders_on_close=true, pyramiding=0)
+// Fees: 0.07% per side = 0.05% exchange taker fee + 0.02% slippage (realistic futures cost). Set 0 in Properties to see "no-fee" result.
+
+tolPct    = input.float(0.05, "Open = Close tolerance (%)", step=0.01)
+window    = input.int(3, "Breakout within N candles")
+useBig    = input.bool(true, "Skip after big move")
+bigLook   = input.int(8, "Big move lookback (candles)")
+bigMult   = input.float(2.0, "Big move = N x ATR")
+rr        = input.float(2.0, "Target R:R")
+sess      = input.session("0800-2359", "Trading time (India)")
+
+inSess = not na(time(timeframe.period, sess, "Asia/Kolkata"))
+inSessPrev = not na(time(timeframe.period, sess, "Asia/Kolkata")[1])
+atr = ta.atr(14)
+
+// pattern: c1 = previous bar, c2 = this bar
+eqOC  = math.abs(open - close[1]) <= tolPct / 100 * close[1]
+bigOK = not useBig or math.abs(close[1] - close[1 + bigLook]) <= bigMult * atr[1]
+longSetup  = close[1] > open[1] and close < open and eqOC and inSess and inSessPrev and bigOK
+shortSetup = close[1] < open[1] and close > open and eqOC and inSess and inSessPrev and bigOK
+
+// pending setups (up to several can overlap, like the Python backtest)
+var array<int>   pBar  = array.new<int>()
+var array<int>   pSide = array.new<int>()
+var array<float> pLvl  = array.new<float>()
+var int lastExitBar = -1
+
+// 1) check pending setups for a breakout on THIS bar (before adding this bar's own setup)
+int sigSide = 0
+if array.size(pBar) > 0
+    for i = array.size(pBar) - 1 to 0
+        b = array.get(pBar, i)
+        s = array.get(pSide, i)
+        l = array.get(pLvl, i)
+        age = bar_index - b
+        broke = (s > 0 and close > l) or (s < 0 and close < l)
+        if broke or age >= window
+            if broke and inSess and sigSide == 0
+                sigSide := s
+            array.remove(pBar, i)
+            array.remove(pSide, i)
+            array.remove(pLvl, i)
+
+// 2) register new setups
+if longSetup
+    array.push(pBar, bar_index)
+    array.push(pSide, 1)
+    array.push(pLvl, math.max(close[1], open))
+if shortSetup
+    array.push(pBar, bar_index)
+    array.push(pSide, -1)
+    array.push(pLvl, math.min(close[1], open))
+
+// 3) entries
+if strategy.closedtrades > 0
+    lastExitBar := strategy.closedtrades.exit_bar_index(strategy.closedtrades - 1)
+flat = strategy.position_size == 0 and bar_index > lastExitBar
+if flat and sigSide > 0
+    sl = low
+    risk = close - sl
+    if risk > 0.0002 * close
+        strategy.entry("L", strategy.long)
+        strategy.exit("Lx", "L", stop=sl, limit=close + rr * risk)
+if flat and sigSide < 0
+    sl = high
+    risk = sl - close
+    if risk > 0.0002 * close
+        strategy.entry("S", strategy.short)
+        strategy.exit("Sx", "S", stop=sl, limit=close - rr * risk)
+
+bgcolor(inSess ? na : color.new(color.gray, 92))
+plotshape(sigSide > 0, style=shape.triangleup, location=location.belowbar, color=color.green, size=size.tiny)
+plotshape(sigSide < 0, style=shape.triangledown, location=location.abovebar, color=color.red, size=size.tiny)

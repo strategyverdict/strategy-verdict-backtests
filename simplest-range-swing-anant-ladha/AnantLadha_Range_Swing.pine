@@ -1,0 +1,137 @@
+//@version=5
+// STRATEGY VERDICT TEST — Anant Ladha "Simplest trading strategy of 2026" (YouTube TC9gZ7MPUVg)
+// Rules from his video: prev-day high/low (range) + previous swing high/low = 4 lines (IST day, 15m BTCUSD).
+// At a line: reversal candle (red at a high / green at a low) -> entry when its low/high breaks,
+// SL = extreme of the setup, TP = 1:2 (input), intraday (closed at day end). Futures, both sides, 1% risk.
+// Test on BITSTAMP:BTCUSD 15m. Run once with commission 0 and once with 0.07 (Properties tab).
+strategy("Anant Ladha Range+Swing TEST (Strategy Verdict)", overlay=true, initial_capital=1000, currency=currency.USD,
+     commission_type=strategy.commission.percent, commission_value=0.07, pyramiding=0,
+     margin_long=10, margin_short=10, process_orders_on_close=false, calc_on_every_tick=false)
+
+rr       = input.float(2.0, "Target R:R", step=0.5)
+pivN     = input.int(5, "Swing pivot size (bars each side)")
+riskPct  = input.float(1.0, "Risk per trade % of equity")
+valid    = input.int(4, "Bars a pending entry stays valid")
+lookback = input.int(30, "Max days back for swing")
+tz       = "Asia/Kolkata"
+
+// ---------- IST day boundaries + previous day high/low
+newDay = dayofmonth(time, tz) != dayofmonth(time[1], tz)
+var float dH = na
+var float dL = na
+var float rh = na
+var float rl = na
+if newDay
+    rh := dH
+    rl := dL
+    dH := high
+    dL := low
+else
+    dH := math.max(nz(dH, high), high)
+    dL := math.min(nz(dL, low), low)
+lastBarOfDay = dayofmonth(time_close, tz) != dayofmonth(time, tz) or (hour(time_close, tz) == 0 and minute(time_close, tz) == 0)
+
+// ---------- confirmed swing pivots (known pivN bars after they form)
+var pHi = array.new_float()
+var pHiT = array.new_int()
+var pLo = array.new_float()
+var pLoT = array.new_int()
+ph = ta.pivothigh(high, pivN, pivN)
+pl = ta.pivotlow(low, pivN, pivN)
+if not na(ph)
+    array.push(pHi, ph), array.push(pHiT, time[pivN])
+if not na(pl)
+    array.push(pLo, pl), array.push(pLoT, time[pivN])
+var float sh = na
+var float sl = na
+if newDay
+    sh := na, sl := na
+    minT = time - lookback * 86400000
+    if array.size(pHi) > 0
+        for i = array.size(pHi) - 1 to 0
+            if array.get(pHiT, i) < minT
+                break
+            if array.get(pHi, i) > rh
+                sh := array.get(pHi, i)
+                break
+    if array.size(pLo) > 0
+        for i = array.size(pLo) - 1 to 0
+            if array.get(pLoT, i) < minT
+                break
+            if array.get(pLo, i) < rl
+                sl := array.get(pLo, i)
+                break
+
+// ---------- setup state per side
+var bool  sArm  = false
+var float sLvl  = na
+var float sExt  = na
+var float sTrig = na
+var float sStop = na
+var int   sBorn = na
+var bool  lArm  = false
+var float lLvl  = na
+var float lExt  = na
+var float lTrig = na
+var float lStop = na
+var int   lBorn = na
+if newDay or strategy.position_size != 0
+    sArm := false, lArm := false, sTrig := na, lTrig := na
+    strategy.cancel("S"), strategy.cancel("L")
+
+flat = strategy.position_size == 0
+if flat and not na(rh)
+    // SHORT side: touched range high or swing high
+    hiTouch = high >= rh or (not na(sh) and high >= sh)
+    if not sArm and hiTouch
+        sArm := true
+        sLvl := (not na(sh) and high >= sh) ? sh : rh
+        sExt := high
+    if sArm
+        if high > sExt
+            sExt := high
+            sTrig := na
+            strategy.cancel("S")
+        if not na(sTrig) and bar_index - sBorn > valid
+            sTrig := na
+            strategy.cancel("S")
+        if na(sTrig) and close < open and high >= sLvl
+            sTrig := low, sStop := sExt, sBorn := bar_index
+    // LONG side: touched range low or swing low
+    loTouch = low <= rl or (not na(sl) and low <= sl)
+    if not lArm and loTouch
+        lArm := true
+        lLvl := (not na(sl) and low <= sl) ? sl : rl
+        lExt := low
+    if lArm
+        if low < lExt
+            lExt := low
+            lTrig := na
+            strategy.cancel("L")
+        if not na(lTrig) and bar_index - lBorn > valid
+            lTrig := na
+            strategy.cancel("L")
+        if na(lTrig) and close > open and low <= lLvl
+            lTrig := high, lStop := lExt, lBorn := bar_index
+
+// ---------- orders (stop entries on the next bars), skip on the last bar of the day
+if flat and not lastBarOfDay
+    if not na(sTrig) and sStop > sTrig
+        riskS = sStop - sTrig
+        qtyS = strategy.equity * riskPct / 100 / riskS
+        strategy.entry("S", strategy.short, qty=qtyS, stop=sTrig)
+        strategy.exit("S-x", "S", stop=sStop, limit=sTrig - rr * riskS)
+    if not na(lTrig) and lTrig > lStop
+        riskL = lTrig - lStop
+        qtyL = strategy.equity * riskPct / 100 / riskL
+        strategy.entry("L", strategy.long, qty=qtyL, stop=lTrig)
+        strategy.exit("L-x", "L", stop=lStop, limit=lTrig + rr * riskL)
+
+if lastBarOfDay
+    strategy.close_all("Day end")
+    strategy.cancel("S"), strategy.cancel("L")
+
+plot(rh, "Range High (prev day)", color=color.new(color.blue, 0), style=plot.style_linebr, linewidth=2)
+plot(rl, "Range Low (prev day)", color=color.new(color.blue, 0), style=plot.style_linebr, linewidth=2)
+plot(sh, "Swing High", color=color.new(color.red, 0), style=plot.style_linebr, linewidth=2)
+plot(sl, "Swing Low", color=color.new(color.green, 0), style=plot.style_linebr, linewidth=2)
