@@ -2,6 +2,9 @@
 Source: https://youtu.be/uu3zGIXaG8g (15.5M subs, 4.66M views, 2022-09-23). Transcript: own transcription of the video (not included)
 Rules written from transcript BEFORE looking at results.
 
+**VERDICT: FAIL**
+Main rules, 4 markets: 57,603 trades, 24.8% win (claim 60–70%), −0.034R per trade before fees, **−0.581R per trade after fees**, PF 0.52; positive in 0 of 4 markets and 0 of 8 years. All 13 variants negative after fees. (Source: `bt.py` output, row `main`.)
+
 ## SELL — 5 minute chart, EMA(5) of close  [02:34–05:08, 06:00–08:10]
 - Alert candle: closes ABOVE EMA5 and its LOW does not touch EMA5 (low > EMA). Colour irrelevant. [03:40–04:17]
 - If the next candle is also above and not touching, it becomes the new alert candle. [04:23–04:37, 07:03]

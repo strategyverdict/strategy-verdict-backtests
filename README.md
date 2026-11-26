@@ -23,15 +23,15 @@ anyone can re-run them and check the verdict.
 
 | Folder | Strategy tested | Video | Verdict |
 |---|---|---|---|
-| `multi-timeframe-neeraj-joshi` | Multiple-timeframe analysis (PDH/PDL sweep, 4h structure, 15m entry) | [watch](https://youtu.be/idHiwICQlr4) | see video / `RULES.md` |
+| `multi-timeframe-neeraj-joshi` | Multiple-timeframe analysis (PDH/PDL sweep, 4h structure, 15m entry) | [watch](https://youtu.be/idHiwICQlr4) | FAIL |
 | `ema20-scalping-tanisha-garg` | 5-minute scalping with the 20 EMA | [watch](https://youtu.be/El6XRU_NWyw) | FAIL |
-| `5ema-setup-subasish-pani` | 5 EMA "alert candle" setup | [watch](https://youtu.be/_eKitJ1TLpY) | see video / `RULES.md` |
+| `5ema-setup-subasish-pani` | 5 EMA "alert candle" setup | [watch](https://youtu.be/_eKitJ1TLpY) | FAIL |
 | `5-chart-patterns-neeraj-joshi` | Wedge, flag, rectangle, double top/bottom, head and shoulders | [watch](https://youtu.be/XLlp9Ckcxbw) | FAIL |
 | `rsi-divergence-naked` | RSI divergence on its own | [watch](https://youtu.be/4ucI2a1TmCQ) | FAIL |
 | `rsi-divergence-6-confluences` | RSI divergence with six confluences | [watch](https://youtu.be/4ucI2a1TmCQ) | borderline, not a pass |
 | `millionaires-crypto-p4-provider` | "Millionaires' crypto strategy" (15m intraday) | [watch](https://youtu.be/siGDvZ2YuwM) | FAIL |
-| `ny-orb-trade-with-pat` | New York opening-range breakout with displacement and FVG pullback | [watch](https://youtu.be/YZLKi7eppEQ) | see video / `RULES.md` |
-| `crt2-neeraj-joshi` | CRT 2.0 (candle range theory) | [watch](https://youtu.be/91iM_c6oOGs) | see video |
+| `ny-orb-trade-with-pat` | New York opening-range breakout with displacement and FVG pullback | [watch](https://youtu.be/YZLKi7eppEQ) | FAIL |
+| `crt2-neeraj-joshi` | CRT 2.0 (candle range theory) | [watch](https://youtu.be/91iM_c6oOGs) | FAIL |
 | `gold-value-area-trap-booming-bulls` | Gold value-area "trap" strategy | [watch](https://youtu.be/m1v-x_xuNCw) | FAIL |
 | `5ema-reversal-anant-ladha` | 5 EMA reversal | [watch](https://youtu.be/NCL-KcclMwE) | FAIL |
 | `supply-demand-50-trade-with-pat` | "$50 every morning" supply and demand | no video yet | see `RULES.md` |

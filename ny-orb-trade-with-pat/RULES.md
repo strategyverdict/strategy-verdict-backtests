@@ -1,5 +1,8 @@
 # ORB + Displacement + Demand/FVG pullback — rules written BEFORE any result (9 Nov 2026)
 
+**VERDICT: FAIL**
+Main (Addendum 3: Entry A engulfing, TP 1.5R, Step 2 ON; BTC, ETH, Gold): 406 trades, 42.4% win (claim 79.45%), −0.016R per trade before fees, **−0.146R per trade after fees**, PF 0.72; positive in 0 of 3 markets and 1 of 8 years. All 8 variants negative after fees (best −0.028R). (Source: `pat.py` output.)
+
 Source: Instagram reel DaAm02rTUaX (@algotrader.sahil, "Trade with Pat" strategy).
 Reel claims: original "79.45% accuracy over 1000 backtests"; his algo "1 year forex: 52.4% return, 61% win rate, 12.8% DD".
 

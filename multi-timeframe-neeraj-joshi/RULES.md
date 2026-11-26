@@ -1,6 +1,9 @@
 # Neeraj Joshi — "How To Do Multiple Timeframe Analysis" (youtu.be/nO-bTE63QRc, 23 Nov 2026, 5.37M subs)
 Transcript: own transcription of the video (not included) Rules written BEFORE results.
 
+**VERDICT: FAIL**
+Main rules, 22 markets: 10,674 trades, 35.5% win, +0.017R per trade before fees, **−0.089R per trade after fees**, PF 0.88; positive in 1 of 22 markets and 1 of 8 years. (Source: `bt.py` output, row `main`; 4h bias flipped −0.069R and no bias −0.072R, so the 4h trend adds nothing.)
+
 ## His steps (timestamps)
 1. Daily: mark swing high/low [0:55–1:45]; mark PREVIOUS DAY high & low [1:52–2:12]. "most of the time price goes to PDH/PDL…
    sweeps this high, then chances price can go to low" [2:21–2:41].

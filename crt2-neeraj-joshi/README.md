@@ -2,6 +2,9 @@
 
 Video: https://youtu.be/91iM_c6oOGs
 
+**VERDICT: FAIL**
+CRT 2.0 entry (5m FVG) with the support filter, BTC + ETH 1h: 1,901 trades, 36.8% win, **−0.189R per trade after fees** (BTC −0.242R, PF 0.73; ETH −0.135R, PF 0.84); positive in 0 of 2 markets and 3 of 14 market-years. All 8 versions (old CRT / CRT 2.0, filter on / off) negative after fees. (Source: `backtest.py` output.)
+
 ## Rules tested (from the source video: screen text and voice)
 
 - 1-hour chart. Uptrend (close above EMA50 and EMA50 rising): longs only. Downtrend: mirror, shorts only.
