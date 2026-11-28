@@ -1,8 +1,0 @@
-{
- "real_min": 41.8,
- "real_max": 59.4,
- "cells_per": 352,
- "coin_min_median": 43.8,
- "coin_max_median": 57.8,
- "share_coin_spread_ge_real": 2.0
-}
