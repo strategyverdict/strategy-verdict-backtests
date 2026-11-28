@@ -23,6 +23,7 @@ anyone can re-run them and check the verdict.
 
 | Folder | Strategy tested | Video | Verdict |
 |---|---|---|---|
+| `zero-se-trading-1-candles` | Zero Se Trading, Part 1 (beginners): candles, timeframes, "green after green?" check | [watch](https://youtu.be/vhFRcae_rTk) | educational, see `README.md` |
 | `multi-timeframe-neeraj-joshi` | Multiple-timeframe analysis (PDH/PDL sweep, 4h structure, 15m entry) | [watch](https://youtu.be/idHiwICQlr4) | FAIL |
 | `ema20-scalping-tanisha-garg` | 5-minute scalping with the 20 EMA | [watch](https://youtu.be/El6XRU_NWyw) | FAIL |
 | `5ema-setup-subasish-pani` | 5 EMA "alert candle" setup | [watch](https://youtu.be/_eKitJ1TLpY) | FAIL |
